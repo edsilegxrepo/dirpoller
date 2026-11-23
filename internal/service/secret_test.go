@@ -16,30 +16,18 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
-	"criticalsys.net/secretprotector/pkg/libsecsecrets"
+	"github.com/edsilegxrepo/secretprotector/pkg/libsecsecrets"
 
 	"criticalsys.net/dirpoller/internal/config"
 	"criticalsys.net/dirpoller/internal/testutils"
 )
 
 func setupLinuxSecureEnv(t *testing.T, keyPath string) func() {
-	oldStat := libsecsecrets.OsStat
-	oldGOOS := libsecsecrets.RuntimeGOOS
 	oldEngineGOOS := goos
-	libsecsecrets.RuntimeGOOS = "linux"
 	goos = "linux"
-	libsecsecrets.OsStat = func(name string) (os.FileInfo, error) {
-		if name == keyPath || strings.HasSuffix(name, filepath.Base(keyPath)) {
-			return &testutils.MockFileInfo{FName: filepath.Base(keyPath), FSize: 64, FMode: 0o600}, nil
-		}
-		return os.Stat(name)
-	}
 	return func() {
-		libsecsecrets.OsStat = oldStat
-		libsecsecrets.RuntimeGOOS = oldGOOS
 		goos = oldEngineGOOS
 	}
 }

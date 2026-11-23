@@ -274,7 +274,7 @@ OuterLoop:
 	}
 
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	// Final GC and report stats
 	runtime.GC()

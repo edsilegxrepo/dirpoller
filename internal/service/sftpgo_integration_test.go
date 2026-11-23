@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"criticalsys.net/secretprotector/pkg/libsecsecrets"
+	"github.com/edsilegxrepo/secretprotector/pkg/libsecsecrets"
 
 	"criticalsys.net/dirpoller/internal/config"
 )
@@ -163,7 +163,7 @@ func TestLiveSFTPGoIntegration(t *testing.T) {
 
 ExitLoop:
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	if !success {
 		t.Fatal("SFTPGo live integration test failed")
@@ -357,7 +357,7 @@ func TestLiveSFTPGoBatchIntegration(t *testing.T) {
 
 ExitLoop:
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	if !success {
 		t.Fatal("SFTPGo live batch integration test failed")
@@ -667,7 +667,7 @@ Phase2Complete:
 
 CleanupAndExit:
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 }
 
 // TestLiveSFTPGo1MIntegration performs a full-scale 1M files live end-to-end integration test against a local SFTPGo instance.
@@ -835,7 +835,7 @@ func TestLiveSFTPGo1MIntegration(t *testing.T) {
 
 ExitLoop:
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	if !success {
 		t.Fatal("1M live SFTP integration test failed")
@@ -1083,7 +1083,7 @@ func TestLiveSFTPGoMatrixIntegration(t *testing.T) {
 
 	ExitSubTest1:
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 		if !success {
 			t.Fatal("TriggerPoller + MoveArchive + ArchiveRetention sub-test failed")
 		}
@@ -1209,7 +1209,7 @@ func TestLiveSFTPGoMatrixIntegration(t *testing.T) {
 
 	ExitSubTest2:
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 		if !success {
 			t.Fatal("EventPoller + MoveCompress sub-test failed")
 		}
@@ -1301,7 +1301,7 @@ func TestLiveSFTPGoMatrixIntegration(t *testing.T) {
 
 	ExitSubTest3:
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 		if !success {
 			t.Fatal("IntegrityDisabled_AlgorithmNone integration test failed")
 		}
@@ -1393,7 +1393,7 @@ func TestLiveSFTPGoMatrixIntegration(t *testing.T) {
 
 	ExitSubTest4:
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 		if !success {
 			t.Fatal("Integrity_AlgorithmHash integration test failed")
 		}
@@ -1563,7 +1563,7 @@ ExitLeakVerify:
 	// 3. Close the Engine and cancel context
 	engine.Close()
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	// 4. Force GC and verify goroutine count returns back to baseline
 	runtime.GC()
@@ -1721,7 +1721,7 @@ func TestLiveSFTPGoConcurrencyAndBackpressure(t *testing.T) {
 
 ExitConcur:
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 	if !success {
 		t.Fatal("Concurrency and backpressure integration test failed")
 	}
@@ -1871,7 +1871,7 @@ func TestLiveSFTPGoMidTransferDisconnectAndRecovery(t *testing.T) {
 
 ExitRecov:
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 	if !success {
 		t.Fatal("Mid-transfer connection drop and recovery integration test failed")
 	}
@@ -2035,7 +2035,7 @@ func TestLiveSFTPGoConstantInfluxAndHandleLeak(t *testing.T) {
 
 ExitInflux:
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 	engine.Close()
 
 	// Forcibly kill SFTPGo child process and reap it to release handles
@@ -2183,7 +2183,7 @@ func TestLiveSFTPGo5KBatchIntegration(t *testing.T) {
 	}
 
 	cancel()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	if !success {
 		entries, _ := os.ReadDir(pollDir)

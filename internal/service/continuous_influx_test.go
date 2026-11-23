@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -14,6 +15,14 @@ import (
 	"criticalsys.net/dirpoller/internal/config"
 	"criticalsys.net/dirpoller/internal/testutils"
 )
+
+// waitForEngineStop drains errChan after context cancellation and fails the test on unexpected errors.
+func waitForEngineStop(t *testing.T, errChan <-chan error) {
+	t.Helper()
+	if err := <-errChan; err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("unexpected engine error: %v", err)
+	}
+}
 
 // mockContinuousActionHandler records all processed files under high-velocity continuous influx.
 type mockContinuousActionHandler struct {
@@ -130,7 +139,7 @@ func TestContinuousInflux_IntervalPoller(t *testing.T) {
 
 	cancel()
 	engine.Close()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	handler.mu.Lock()
 	defer handler.mu.Unlock()
@@ -217,7 +226,7 @@ func TestContinuousInflux_BatchPoller(t *testing.T) {
 
 	cancel()
 	engine.Close()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	if atomic.LoadInt32(&handler.count) < int32(totalProduced) {
 		t.Errorf("expected to process all %d files under continuous batch influx, got %d", totalProduced, handler.count)
@@ -289,7 +298,7 @@ func TestContinuousInflux_EventPoller(t *testing.T) {
 
 	cancel()
 	engine.Close()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	if atomic.LoadInt32(&handler.count) < int32(totalProduced) {
 		t.Errorf("expected to process all %d files under continuous event influx, got %d", totalProduced, handler.count)
@@ -373,7 +382,7 @@ func TestContinuousInflux_TriggerPoller(t *testing.T) {
 
 	cancel()
 	engine.Close()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	if atomic.LoadInt32(&handler.count) < int32(dataCount) {
 		t.Errorf("expected all %d data files processed upon trigger file arrival, got %d", dataCount, handler.count)

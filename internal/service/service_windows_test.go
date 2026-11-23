@@ -25,7 +25,7 @@ import (
 	"testing"
 	"time"
 
-	"criticalsys.net/secretprotector/pkg/libsecsecrets"
+	"github.com/edsilegxrepo/secretprotector/pkg/libsecsecrets"
 
 	"criticalsys.net/dirpoller/internal/action"
 	"criticalsys.net/dirpoller/internal/config"
@@ -38,12 +38,9 @@ import (
 // [Removed redundant local mocks: mockFileInfo, mockFileVerifier, mockPostArchiver - now using testutils]
 
 func setupWinSecureEnv(t *testing.T) func() {
-	oldGOOS := libsecsecrets.RuntimeGOOS
 	oldEngineGOOS := goos
-	libsecsecrets.RuntimeGOOS = "windows"
 	goos = "windows"
 	return func() {
-		libsecsecrets.RuntimeGOOS = oldGOOS
 		goos = oldEngineGOOS
 	}
 }
@@ -1465,7 +1462,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 
 		time.Sleep(100 * time.Millisecond)
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 	t.Run("Engine_Run_ActionFailure", func(t *testing.T) {
 		exe, _ := os.Executable()
@@ -1526,7 +1523,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 
 		time.Sleep(100 * time.Millisecond)
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 	t.Run("Engine_Run_GenericError_Retry", func(t *testing.T) {
 		e, _ := NewEngine(cfg, true)
@@ -1544,7 +1541,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 
 		time.Sleep(100 * time.Millisecond)
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 	t.Run("Engine_Run_ScheduledDailyTasks_Triggered", func(t *testing.T) {
 		testDir := testutils.GetUniqueTestDir("service", "EngineRunSchedDaily")
@@ -1573,7 +1570,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 		time.Sleep(100 * time.Millisecond)
 
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 
 	t.Run("Engine_Run_PollerRestart_Error_In_Start", func(t *testing.T) {
@@ -1594,7 +1591,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 		// This should hit the error path and attempt restart
 		time.Sleep(100 * time.Millisecond)
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 
 	t.Run("Engine_Run_PermissionDenied_30s", func(t *testing.T) {
@@ -1613,7 +1610,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 
 		time.Sleep(100 * time.Millisecond)
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 
 	t.Run("Engine_Run_Restart_Goroutine_Cancel", func(t *testing.T) {
@@ -1630,7 +1627,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 		// Give it a moment to hit the error and start the goroutine
 		time.Sleep(100 * time.Millisecond)
 		cancel() // This should trigger the <-ctx.Done() inside the restart goroutine
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 
 	t.Run("Engine_Run_NonService_Error", func(t *testing.T) {
@@ -1676,7 +1673,7 @@ func TestEngine_ScheduledTasks_Resilience_Extra(t *testing.T) {
 
 		time.Sleep(100 * time.Millisecond)
 		cancel()
-		<-errChan
+		waitForEngineStop(t, errChan)
 	})
 
 	t.Run("logError_LoggerErrorFail_Mock", func(t *testing.T) {

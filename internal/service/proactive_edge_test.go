@@ -208,7 +208,7 @@ func TestProactive_ResourceLeakCheck(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 	cancel()
 	engine.Close()
-	<-errChan
+	waitForEngineStop(t, errChan)
 
 	time.Sleep(300 * time.Millisecond)
 	runtime.GC()
